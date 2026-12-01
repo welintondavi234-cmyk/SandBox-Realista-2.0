@@ -3,387 +3,345 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>SANDOBOX REALISTA</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080e18;color:white;font-family:Arial,sans-serif;overflow:hidden}
-header{height:54px;background:#111c2c;border-bottom:1px solid #263b53;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-weight:bold}
-header span{color:#62d9ff}
-#layout{height:calc(100dvh - 54px);display:flex;min-height:0}
-#game{flex:1;min-width:0;position:relative;background:#101a29}
-canvas{display:block;width:100%;height:100%;touch-action:none}
-#panel{width:260px;background:#111b2a;border-left:1px solid #263b53;padding:12px;overflow-y:auto}
-h3{font-size:14px;color:#70dfff;margin:10px 0}
-button{width:100%;padding:10px;margin:4px 0;border:1px solid #344d68;border-radius:7px;background:#1b2d43;color:white;cursor:pointer;font-weight:bold}
-button:hover{background:#285071}
-button.active{background:#087da7;border-color:#55dfff}
-.stat{padding:9px;background:#19283a;border-radius:7px;margin:5px 0;font-size:13px}
-.small{font-size:11px;color:#9fb2c8}
-#hint{position:absolute;left:10px;bottom:10px;background:#08111dcc;padding:8px 11px;border-radius:7px;color:#c5eaff;font-size:12px;pointer-events:none}
-#mobile{display:none;position:absolute;bottom:15px;right:12px;gap:8px}
-#mobile button{width:58px;height:58px;border-radius:50%;background:#123c58dd;font-size:18px}
+body{margin:0;background:#090d16;color:#fff;font-family:Arial;overflow:hidden}
+header{height:54px;background:#151c2a;border-bottom:1px solid #303b50;display:flex;align-items:center;justify-content:space-between;padding:0 14px}
+header strong{letter-spacing:2px;color:#54d8ff}
+.hud{display:flex;gap:15px;font-size:14px}
+main{display:flex;height:calc(100vh - 54px)}
+#game{flex:1;min-width:0;position:relative;background:#101827}
+canvas{width:100%;height:100%;display:block}
+aside{width:220px;background:#151c2a;padding:12px;overflow:auto;border-left:1px solid #303b50}
+h3{font-size:14px;color:#54d8ff;margin:8px 0}
+button{background:#26354b;border:1px solid #405570;color:white;padding:10px;border-radius:7px;cursor:pointer;margin:4px 0;width:100%}
+button:hover{background:#34506c}
+button.active{border-color:#54d8ff;background:#17415a}
+.weapon{font-size:12px;text-align:left}
+small{color:#9eacc1}
+#mobile{position:absolute;bottom:15px;left:12px;right:12px;display:none;justify-content:space-between;pointer-events:none}
+#mobile button{width:58px;height:55px;font-size:20px;pointer-events:auto;background:#172b43dd}
 @media(max-width:700px){
- #panel{width:145px;padding:7px}
- #panel button{font-size:10px;padding:8px 3px}
- header{height:45px;font-size:12px}
- #layout{height:calc(100dvh - 45px)}
- h3{font-size:11px}
- .stat{font-size:10px;padding:6px}
- #hint{font-size:9px}
+ aside{width:145px;padding:7px}
+ .hud{gap:7px;font-size:11px}
  #mobile{display:flex}
+ header{padding:0 7px}
 }
 </style>
 </head>
 <body>
 <header>
- <div>◈ SANDOBOX <span>REALISTA</span></div>
- <div>MOEDAS: <span id="coins">250</span></div>
+<strong>SANDOBOX REALISTA</strong>
+<div class="hud">
+<span>🪙 <b id="coins">250</b></span>
+<span>Eliminações: <b id="kills">0</b></span>
+<span>Equipamento: <b id="selected">Pistola de energia</b></span>
+</div>
 </header>
 
-<div id="layout">
- <div id="game">
-  <canvas id="canvas"></canvas>
-  <div id="hint">A / D: mover · ESPAÇO: pular · CLIQUE: usar ferramenta</div>
-  <div id="mobile">
-   <button id="left">◀</button>
-   <button id="jump">▲</button>
-   <button id="right">▶</button>
-  </div>
- </div>
-
- <aside id="panel">
-  <h3>CONTROLE</h3>
-  <button onclick="spawnDummy()">＋ Criar boneco</button>
-  <button onclick="spawnDummy();spawnDummy();spawnDummy()">＋ Criar 3 bonecos</button>
-
-  <h3>FERRAMENTAS</h3>
-  <button class="active" onclick="setTool('shoot',this)">Disparador</button>
-  <button onclick="setTool('push',this)">Empurrar</button>
-  <button onclick="setTool('grab',this)">Mover boneco</button>
-  <button onclick="setTool('delete',this)">Excluir boneco</button>
-
-  <h3>LOJA DE EQUIPAMENTOS</h3>
-  <div id="shop"></div>
-
-  <h3>ESTATÍSTICAS</h3>
-  <div class="stat">Eliminações: <b id="kills">0</b></div>
-  <div class="stat">Bonecos na sala: <b id="count">0</b></div>
-  <div class="stat">Equipamento: <b id="weapon">Pistola de energia</b></div>
-  <p class="small">Cada boneco derrotado rende 25 moedas.</p>
-
-  <h3>SALA</h3>
-  <button onclick="resetRoom()">Reiniciar sala</button>
-  <button onclick="toggleSound()" id="soundBtn">Som: ligado</button>
- </aside>
+<main>
+<div id="game">
+<canvas id="canvas"></canvas>
+<div id="mobile">
+<div>
+<button id="left">◀</button>
+<button id="right">▶</button>
 </div>
+<button id="jump">⬆</button>
+</div>
+</div>
+
+<aside>
+<h3>FERRAMENTAS</h3>
+<button onclick="setTool('shoot')" id="toolshoot" class="active">Disparar</button>
+<button onclick="setTool('push')" id="toolpush">Empurrar</button>
+<button onclick="setTool('grab')" id="toolgrab">Mover boneco</button>
+<button onclick="setTool('delete')" id="tooldelete">Remover boneco</button>
+
+<h3>LOJA DE EQUIPAMENTOS</h3>
+<div id="shop"></div>
+
+<h3>AMBIENTE</h3>
+<button onclick="toggleSound()">🔊 Som: <span id="soundText">Ligado</span></button>
+<button onclick="spawnDummy()">+ Criar boneco</button>
+<button onclick="resetRoom()">Reiniciar sala</button>
+<p><small>WASD ou setas para andar. Espaço para pular. Clique para usar a ferramenta.</small></p>
+</aside>
+</main>
 
 <script>
 const canvas=document.getElementById("canvas");
 const ctx=canvas.getContext("2d");
-let W=800,H=500,dpr=1;
-let coins=250,kills=0,tool="shoot",soundOn=true;
-let keys={},bullets=[],particles=[],dummies=[];
-let mouse={x:0,y:0};
-let audio=null;
-let lastShot=0;
-
-const weapons=[
- {name:"Pistola de energia",price:0,damage:35,rate:350,speed:650,color:"#62e5ff",size:5},
- {name:"Canhão elétrico",price:175,damage:60,rate:600,speed:800,color:"#ffd36a",size:7},
- {name:"Emissor múltiplo",price:500,damage:14,rate:100,speed:720,color:"#ff6d9e",size:4},
- {name:"Lançador de plasma",price:750,damage:85,rate:850,speed:470,color:"#bd8cff",size:9}
-];
-let owned=[0],equipped=0;
-
-let player={x:100,y:0,vx:0,vy:0,w:30,h:58,onGround:false};
-
+let W=900,H=600;
 function resize(){
  const r=canvas.getBoundingClientRect();
- dpr=Math.min(devicePixelRatio||1,2);
+ canvas.width=r.width*devicePixelRatio;
+ canvas.height=r.height*devicePixelRatio;
+ ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
  W=r.width;H=r.height;
- canvas.width=Math.round(W*dpr);
- canvas.height=Math.round(H*dpr);
- ctx.setTransform(dpr,0,0,dpr,0,0);
- player.y=Math.min(player.y,H-90);
 }
-new ResizeObserver(resize).observe(canvas);
-resize();
+window.addEventListener("resize",resize);resize();
 
-function floorY(){return H-45}
+let coins=250,kills=0,tool="shoot",sound=true;
+let selected=0;
+let owned=[true,false,false,false];
+const weapons=[
+ {name:"Pistola de energia",price:0,color:"#52dfff",power:1},
+ {name:"Canhão elétrico",price:175,color:"#a77aff",power:2},
+ {name:"Emissor múltiplo",price:500,color:"#ff9d42",power:3},
+ {name:"Lançador de plasma",price:750,color:"#ff5d8f",power:4}
+];
 
-function initAudio(){
- if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();
- if(audio.state==="suspended")audio.resume();
-}
-function beep(freq=400,duration=.07,type="sine",volume=.035){
- if(!soundOn)return;
- initAudio();
- const o=audio.createOscillator(),g=audio.createGain();
- o.type=type;o.frequency.value=freq;
- g.gain.setValueAtTime(volume,audio.currentTime);
- g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);
- o.connect(g);g.connect(audio.destination);
- o.start();o.stop(audio.currentTime+duration);
-}
-function toggleSound(){
- soundOn=!soundOn;
- document.getElementById("soundBtn").textContent="Som: "+(soundOn?"ligado":"desligado");
-}
+const player={x:W/2,y:420,vx:0,vy:0,w:28,h:54,onGround:false};
+let keys={};
+let dummies=[],projectiles=[],particles=[],flashes=[];
+let mouse={x:0,y:0,down:false};
+let grabbed=null;
 
-function updateUI(){
+function updateHUD(){
  document.getElementById("coins").textContent=coins;
  document.getElementById("kills").textContent=kills;
- document.getElementById("count").textContent=dummies.filter(d=>d.alive).length;
- document.getElementById("weapon").textContent=weapons[equipped].name;
- document.getElementById("shop").innerHTML=weapons.map((w,i)=>{
-  const has=owned.includes(i);
-  return `<button onclick="buyWeapon(${i})">${has?(equipped===i?"✓ EQUIPADO":"Equipar"):("Comprar · "+w.price+" moedas")}<br><span class="small">${w.name}</span></button>`;
- }).join("");
+ document.getElementById("selected").textContent=weapons[selected].name;
 }
-function buyWeapon(i){
- if(owned.includes(i)){equipped=i;updateUI();return}
- if(coins<weapons[i].price){beep(150,.15,"square");return}
- coins-=weapons[i].price;owned.push(i);equipped=i;
- beep(700,.12);updateUI();
-}
-function setTool(t,b){
- tool=t;
- document.querySelectorAll("#panel button").forEach(x=>x.classList.remove("active"));
- b.classList.add("active");
-}
-function spawnDummy(){
- const x=180+Math.random()*Math.max(50,W-260);
- dummies.push({
-  x,y:floorY()-75,vx:(Math.random()-.5)*80,vy:0,
-  hp:100,maxHp:100,alive:true,w:30,h:68,flash:0
+function renderShop(){
+ const shop=document.getElementById("shop");
+ shop.innerHTML="";
+ weapons.forEach((w,i)=>{
+  const b=document.createElement("button");
+  b.className="weapon"+(i===selected?" active":"");
+  b.innerHTML=`${w.name}<br><small>${owned[i]?"Comprado":w.price+" moedas"}</small>`;
+  b.onclick=()=>{
+   if(owned[i])selected=i;
+   else if(coins>=w.price){coins-=w.price;owned[i]=true;selected=i;}
+   else {soundEffect("error");}
+   renderShop();updateHUD();
+  };
+  shop.appendChild(b);
  });
- beep(520,.05);
- updateUI();
+ updateHUD();
+}
+function setTool(t){
+ tool=t;
+ document.querySelectorAll("#toolshoot,#toolpush,#toolgrab,#tooldelete").forEach(b=>b.classList.remove("active"));
+ document.getElementById("tool"+t).classList.add("active");
+}
+function soundEffect(type){
+ if(!sound)return;
+ try{
+  const ac=new (window.AudioContext||window.webkitAudioContext)();
+  const osc=ac.createOscillator(),gain=ac.createGain();
+  const filter=ac.createBiquadFilter();
+  osc.connect(filter);filter.connect(gain);gain.connect(ac.destination);
+  const now=ac.currentTime;
+  if(type==="shot"){
+   osc.type="sawtooth";osc.frequency.setValueAtTime(240,now);
+   osc.frequency.exponentialRampToValueAtTime(65,now+.16);
+   filter.type="lowpass";filter.frequency.value=1100;
+   gain.gain.setValueAtTime(.12,now);
+   gain.gain.exponentialRampToValueAtTime(.001,now+.2);
+   osc.start();osc.stop(now+.21);
+  }else if(type==="hit"){
+   osc.type="triangle";osc.frequency.setValueAtTime(170,now);
+   osc.frequency.exponentialRampToValueAtTime(55,now+.12);
+   gain.gain.setValueAtTime(.09,now);
+   gain.gain.exponentialRampToValueAtTime(.001,now+.13);
+   osc.start();osc.stop(now+.14);
+  }else{
+   osc.type="sine";osc.frequency.value=type==="error"?100:520;
+   gain.gain.setValueAtTime(.06,now);
+   gain.gain.exponentialRampToValueAtTime(.001,now+.12);
+   osc.start();osc.stop(now+.13);
+  }
+  setTimeout(()=>ac.close(),400);
+ }catch(e){}
+}
+function toggleSound(){
+ sound=!sound;
+ document.getElementById("soundText").textContent=sound?"Ligado":"Desligado";
+}
+function spawnDummy(x=W/2+Math.random()*160-80){
+ dummies.push({x,y:390,hp:100,max:100,vx:0,vy:0,alive:true,flash:0});
 }
 function resetRoom(){
- dummies=[];bullets=[];particles=[];
- player.x=100;player.y=floorY()-58;player.vx=0;player.vy=0;
- updateUI();
+ dummies=[];projectiles=[];particles=[];flashes=[];
+ for(let i=0;i<4;i++)spawnDummy(W*.35+i*75);
+ player.x=W/2;player.y=420;player.vx=0;player.vy=0;
 }
-
-function shoot(){
- const now=performance.now(),w=weapons[equipped];
- if(now-lastShot<w.rate)return;
- lastShot=now;
- initAudio();
- const sx=player.x+player.w/2,sy=player.y+25;
- const dx=mouse.x-sx,dy=mouse.y-sy;
- const len=Math.hypot(dx,dy)||1;
- bullets.push({x:sx,y:sy,vx:dx/len*w.speed,vy:dy/len*w.speed,life:1.7,damage:w.damage,color:w.color,size:w.size});
- beep(weapons[equipped].name.includes("Canhão")?240:520,.06,"sawtooth",.025);
- for(let i=0;i<4;i++)particles.push({x:sx,y:sy,vx:(Math.random()-.5)*100,vy:(Math.random()-.5)*100,life:.2,color:w.color});
-}
-
-function nearest(x,y){
- let best=null,dist=Infinity;
- for(const d of dummies){
-  if(!d.alive)continue;
-  const dd=Math.hypot(d.x-x,d.y-y);
-  if(dd<dist){dist=dd;best=d}
+function burst(x,y,color,count=12){
+ for(let i=0;i<count;i++){
+  const a=Math.random()*Math.PI*2,s=1+Math.random()*5;
+  particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1,
+   life:25+Math.random()*20,color,size:2+Math.random()*4});
  }
- return best;
 }
-function pointerAction(){
- const d=nearest(mouse.x,mouse.y);
- if(tool==="shoot"){shoot();return}
- if(!d)return;
- if(tool==="delete"){d.alive=false;updateUI()}
- if(tool==="push"){d.vx+=(d.x<player.x?-1:1)*380;d.vy=-170;beep(180,.08)}
- if(tool==="grab"){d.x=mouse.x;d.y=Math.min(mouse.y,floorY()-60);d.vx=0;d.vy=0}
+function fire(){
+ const w=weapons[selected];
+ const dx=mouse.x-(player.x+player.w/2);
+ const dy=mouse.y-(player.y+player.h/2);
+ const len=Math.hypot(dx,dy)||1;
+ const speed=8+w.power*1.2;
+ projectiles.push({x:player.x+player.w/2,y:player.y+20,
+  vx:dx/len*speed,vy:dy/len*speed,color:w.color,
+  damage:w.power*25,life:90});
+ burst(player.x+player.w/2,player.y+20,w.color,7);
+ flashes.push({x:player.x+player.w/2,y:player.y+20,life:5,color:w.color});
+ soundEffect("shot");
 }
-
-canvas.addEventListener("pointermove",e=>{
+function useTool(){
+ if(tool==="shoot"){fire();return}
+ const target=dummies.find(d=>d.alive&&Math.hypot(d.x-mouse.x,d.y-mouse.y)<55);
+ if(!target)return;
+ if(tool==="push"){
+  const dx=target.x-player.x;
+  target.vx=Math.sign(dx)*10;
+  target.vy=-5;
+  burst(target.x,target.y,"#ffae58",10);
+  soundEffect("hit");
+ }else if(tool==="grab"){
+  grabbed=target;
+ }else if(tool==="delete"){
+  target.alive=false;burst(target.x,target.y,"#ff657e",18);
+ }
+}
+canvas.addEventListener("mousemove",e=>{
  const r=canvas.getBoundingClientRect();
  mouse.x=e.clientX-r.left;mouse.y=e.clientY-r.top;
+ if(grabbed){grabbed.x=mouse.x;grabbed.y=mouse.y;}
 });
-canvas.addEventListener("pointerdown",e=>{
- if(e.button===0){pointerAction()}
+canvas.addEventListener("mousedown",e=>{
+ mouse.down=true;
+ if(e.button===0)useTool();
 });
+window.addEventListener("mouseup",()=>{mouse.down=false;grabbed=null;});
+canvas.addEventListener("contextmenu",e=>e.preventDefault());
 
 window.addEventListener("keydown",e=>{
  keys[e.key.toLowerCase()]=true;
  if(e.code==="Space")e.preventDefault();
- if(e.code==="Space"&&!e.repeat&&player.onGround){player.vy=-520;player.onGround=false}
 });
 window.addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
 
-function bindHold(id,key){
+function bindMobile(id,key){
  const b=document.getElementById(id);
- b.addEventListener("pointerdown",e=>{e.preventDefault();keys[key]=true});
- b.addEventListener("pointerup",()=>keys[key]=false);
- b.addEventListener("pointerleave",()=>keys[key]=false);
+ b.addEventListener("touchstart",e=>{e.preventDefault();keys[key]=true;});
+ b.addEventListener("touchend",e=>{e.preventDefault();keys[key]=false;});
+ b.addEventListener("mousedown",()=>keys[key]=true);
+ b.addEventListener("mouseup",()=>keys[key]=false);
 }
-bindHold("left","a");bindHold("right","d");
-document.getElementById("jump").addEventListener("pointerdown",()=>{
- if(player.onGround){player.vy=-520;player.onGround=false}
-});
+bindMobile("left","a");bindMobile("right","d");bindMobile("jump"," ");
 
-function addHitParticles(x,y,color){
- for(let i=0;i<10;i++){
-  const a=Math.random()*Math.PI*2,s=40+Math.random()*180;
-  particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.35+Math.random()*.3,color});
- }
-}
-
-let previous=performance.now();
-function update(dt){
- const speed=280;
- player.vx=0;
+function update(){
+ const speed=4;
  if(keys.a||keys.arrowleft)player.vx=-speed;
- if(keys.d||keys.arrowright)player.vx=speed;
- player.x+=player.vx*dt;
- player.vy+=1300*dt;
- player.y+=player.vy*dt;
- if(player.y+player.h>=floorY()){
-  player.y=floorY()-player.h;player.vy=0;player.onGround=true;
+ else if(keys.d||keys.arrowright)player.vx=speed;
+ else player.vx*=.75;
+
+ if((keys[" "]||keys.w||keys.arrowup)&&player.onGround){
+  player.vy=-12;player.onGround=false;soundEffect("jump");
  }
- player.x=Math.max(5,Math.min(W-player.w-5,player.x));
+ player.x+=player.vx;player.y+=player.vy;
+ player.vy+=.55;
+ if(player.y+player.h>H-35){player.y=H-35-player.h;player.vy=0;player.onGround=true;}
+ player.x=Math.max(8,Math.min(W-player.w-8,player.x));
 
  for(const d of dummies){
   if(!d.alive)continue;
-  d.vy+=1100*dt;
-  d.x+=d.vx*dt;d.y+=d.vy*dt;
-  d.vx*=Math.pow(.985,dt*60);
-  if(d.y+d.h>=floorY()){d.y=floorY()-d.h;d.vy*=-.16;if(Math.abs(d.vy)<30)d.vy=0}
-  if(d.x<8){d.x=8;d.vx=Math.abs(d.vx)*.5}
-  if(d.x+d.w>W-8){d.x=W-d.w-8;d.vx=-Math.abs(d.vx)*.5}
-  d.flash=Math.max(0,d.flash-dt);
+  d.x+=d.vx;d.y+=d.vy;d.vx*=.94;d.vy+=.5;
+  if(d.y>H-85){d.y=H-85;d.vy*=-.25;}
+  d.x=Math.max(25,Math.min(W-25,d.x));
+  if(d.flash>0)d.flash--;
  }
-
- for(const b of bullets){
-  b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;
+ for(const p of projectiles){
+  p.x+=p.vx;p.y+=p.vy;p.life--;
   for(const d of dummies){
    if(!d.alive)continue;
-   if(b.x>d.x-8&&b.x<d.x+d.w+8&&b.y>d.y-8&&b.y<d.y+d.h+8){
-    d.hp-=b.damage;d.flash=.12;
-    addHitParticles(b.x,b.y,b.color);
-    b.life=0;
-    beep(220,.035,"triangle",.018);
+   if(Math.hypot(p.x-d.x,p.y-(d.y-15))<25){
+    d.hp-=p.damage;d.flash=7;
+    burst(p.x,p.y,p.color,10);
+    soundEffect("hit");p.life=0;
     if(d.hp<=0){
      d.alive=false;kills++;coins+=25;
-     addHitParticles(d.x+d.w/2,d.y+d.h/2,"#66e5ff");
-     updateUI();
+     burst(d.x,d.y,"#ff617d",24);
+     updateHUD();
     }
     break;
    }
   }
  }
- bullets=bullets.filter(b=>b.life>0&&b.x>-30&&b.x<W+30&&b.y>-30&&b.y<H+30);
-
+ projectiles=projectiles.filter(p=>p.life>0&&p.x>-20&&p.x<W+20&&p.y>-20&&p.y<H+20);
  for(const p of particles){
-  p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.97;p.vy*=.97;p.life-=dt;
+  p.x+=p.vx;p.y+=p.vy;p.vy+=.12;p.vx*=.98;p.life--;
  }
  particles=particles.filter(p=>p.life>0);
+ flashes.forEach(f=>f.life--);
+ flashes=flashes.filter(f=>f.life>0);
 }
 
 function drawRoom(){
- const g=ctx.createLinearGradient(0,0,0,H);
- g.addColorStop(0,"#17283b");g.addColorStop(1,"#0a111d");
- ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ ctx.fillStyle="#111b2b";ctx.fillRect(0,0,W,H);
+ const grd=ctx.createLinearGradient(0,0,0,H);
+ grd.addColorStop(0,"#17283c");grd.addColorStop(1,"#080e19");
+ ctx.fillStyle=grd;ctx.fillRect(0,0,W,H);
 
- // Paredes metálicas
- ctx.fillStyle="#24394d";ctx.fillRect(0,0,W,18);
- ctx.fillStyle="#15283b";ctx.fillRect(0,18,12,H);
- ctx.fillRect(W-12,18,12,H);
- for(let x=20;x<W;x+=100){
-  ctx.fillStyle="#30485d";ctx.fillRect(x,30,2,H-80);
+ ctx.strokeStyle="#263b50";ctx.lineWidth=1;
+ for(let x=0;x<W;x+=45){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H-35);ctx.stroke();}
+ for(let y=30;y<H-35;y+=45){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+
+ ctx.fillStyle="#26364b";ctx.fillRect(0,H-35,W,35);
+ ctx.fillStyle="#54dfff";ctx.fillRect(0,H-35,W,3);
+ for(let x=20;x<W;x+=110){
+  ctx.fillStyle="#1c3850";ctx.fillRect(x,35,65,8);
+  ctx.fillStyle="#54dfff";ctx.fillRect(x+8,37,25,3);
  }
- // Painéis de luz
- for(let x=45;x<W-50;x+=180){
-  ctx.fillStyle="#1a4055";ctx.fillRect(x,45,100,7);
-  ctx.fillStyle="#65dfff";ctx.fillRect(x+5,47,90,2);
- }
- // Piso
- ctx.fillStyle="#263646";ctx.fillRect(0,floorY(),W,H-floorY());
- ctx.fillStyle="#40566a";ctx.fillRect(0,floorY(),W,4);
- ctx.strokeStyle="#40566a";ctx.lineWidth=1;
- for(let x=0;x<W;x+=55){
-  ctx.beginPath();ctx.moveTo(x,floorY()+5);ctx.lineTo(x+25,H);ctx.stroke();
- }
- // Marcas no chão
- ctx.strokeStyle="#1b718b";ctx.lineWidth=2;
- ctx.strokeRect(25,floorY()+8,W-50,24);
+ ctx.fillStyle="#172c42";ctx.fillRect(15,100,100,125);
+ ctx.strokeStyle="#3e7890";ctx.strokeRect(15,100,100,125);
+ ctx.fillStyle="#7ceaff";ctx.font="12px Arial";ctx.fillText("TESTE 01",27,122);
+ ctx.fillStyle="#172c42";ctx.fillRect(W-115,100,100,125);
+ ctx.strokeStyle="#3e7890";ctx.strokeRect(W-115,100,100,125);
+ ctx.fillStyle="#7ceaff";ctx.fillText("LABORATÓRIO",W-108,122);
 }
-
-function drawDummy(d){
- const x=d.x,y=d.y;
- ctx.save();
- ctx.translate(x+d.w/2,y);
- ctx.fillStyle=d.flash>0?"#e7fbff":"#8fa9bb";
- ctx.strokeStyle="#263c50";ctx.lineWidth=2;
- // Pernas
- ctx.fillRect(-12,43,10,25);ctx.strokeRect(-12,43,10,25);
- ctx.fillRect(2,43,10,25);ctx.strokeRect(2,43,10,25);
- // Corpo
- ctx.fillStyle=d.flash>0?"#e7fbff":"#367c9e";
- ctx.fillRect(-13,18,26,27);ctx.strokeRect(-13,18,26,27);
- // Braços
- ctx.fillStyle="#8fa9bb";
- ctx.fillRect(-23,20,9,25);ctx.strokeRect(-23,20,9,25);
- ctx.fillRect(14,20,9,25);ctx.strokeRect(14,20,9,25);
- // Cabeça
- ctx.fillStyle=d.flash>0?"#e7fbff":"#b8cbd5";
- ctx.fillRect(-11,0,22,17);ctx.strokeRect(-11,0,22,17);
- ctx.fillStyle="#24394a";
- ctx.fillRect(-6,6,3,3);ctx.fillRect(3,6,3,3);
- // Barra de energia
- ctx.fillStyle="#17212c";ctx.fillRect(-17,-10,34,5);
- ctx.fillStyle="#54e39a";ctx.fillRect(-17,-10,34*Math.max(0,d.hp/d.maxHp),5);
+function drawCharacter(x,y,color,isPlayer=false,flash=false){
+ ctx.save();ctx.translate(x,y);
+ if(flash)ctx.globalAlpha=.5;
+ ctx.fillStyle=color;
+ ctx.fillRect(-12,-45,24,27);
+ ctx.fillStyle="#d5b08c";ctx.fillRect(-9,-62,18,17);
+ ctx.fillStyle="#17202d";ctx.fillRect(-8,-57,4,3);ctx.fillRect(4,-57,4,3);
+ ctx.fillStyle=color;ctx.fillRect(-11,-18,9,24);ctx.fillRect(2,-18,9,24);
+ ctx.fillRect(-20,-43,8,24);ctx.fillRect(12,-43,8,24);
+ if(isPlayer){
+  ctx.fillStyle="#b8f5ff";ctx.fillRect(12,-40,17,5);
+ }
  ctx.restore();
 }
-
-function drawPlayer(){
- ctx.save();ctx.translate(player.x,player.y);
- ctx.fillStyle="#4ec8ed";ctx.fillRect(3,17,24,27);
- ctx.fillStyle="#9beaff";ctx.fillRect(6,0,18,16);
- ctx.fillStyle="#122b3d";ctx.fillRect(9,6,3,3);ctx.fillRect(18,6,3,3);
- ctx.fillStyle="#397a99";ctx.fillRect(5,44,9,14);ctx.fillRect(17,44,9,14);
- ctx.fillStyle="#d8f7ff";ctx.fillRect(22,23,17,5);
- ctx.restore();
-}
-
 function draw(){
  drawRoom();
- for(const d of dummies)if(d.alive)drawDummy(d);
- drawPlayer();
-
- for(const b of bullets){
-  ctx.shadowBlur=18;ctx.shadowColor=b.color;
-  ctx.fillStyle=b.color;ctx.beginPath();ctx.arc(b.x,b.y,b.size,0,Math.PI*2);ctx.fill();
-  ctx.shadowBlur=0;
+ for(const d of dummies){
+  if(!d.alive)continue;
+  drawCharacter(d.x,d.y,"#e0a45b",false,d.flash>0);
+  ctx.fillStyle="#303a4b";ctx.fillRect(d.x-20,d.y-73,40,5);
+  ctx.fillStyle="#ff647b";ctx.fillRect(d.x-20,d.y-73,40*Math.max(0,d.hp/d.max),5);
+ }
+ drawCharacter(player.x+player.w/2,player.y+player.h,"#3a9eff",true);
+ for(const p of projectiles){
+  ctx.shadowBlur=18;ctx.shadowColor=p.color;ctx.fillStyle=p.color;
+  ctx.beginPath();ctx.arc(p.x,p.y,5,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
  }
  for(const p of particles){
-  ctx.globalAlpha=Math.max(0,p.life*2);
-  ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,3,3);
+  ctx.globalAlpha=Math.max(0,p.life/40);ctx.fillStyle=p.color;
+  ctx.fillRect(p.x,p.y,p.size,p.size);
  }
  ctx.globalAlpha=1;
-
- // Mira
- ctx.strokeStyle="#b9f2ff";ctx.lineWidth=1;
- ctx.beginPath();ctx.arc(mouse.x,mouse.y,8,0,Math.PI*2);
- ctx.moveTo(mouse.x-13,mouse.y);ctx.lineTo(mouse.x-5,mouse.y);
- ctx.moveTo(mouse.x+5,mouse.y);ctx.lineTo(mouse.x+13,mouse.y);
- ctx.moveTo(mouse.x,mouse.y-13);ctx.lineTo(mouse.x,mouse.y-5);
- ctx.moveTo(mouse.x,mouse.y+5);ctx.lineTo(mouse.x,mouse.y+13);
- ctx.stroke();
+ for(const f of flashes){
+  ctx.globalAlpha=f.life/5;ctx.fillStyle=f.color;
+  ctx.beginPath();ctx.arc(f.x,f.y,15-f.life,0,Math.PI*2);ctx.fill();
+ }
+ ctx.globalAlpha=1;
 }
-
-function loop(now){
- const dt=Math.min((now-previous)/1000,.035);
- previous=now;
- update(dt);draw();
- requestAnimationFrame(loop);
-}
-player.y=floorY()-player.h;
-spawnDummy();spawnDummy();
-updateUI();
-requestAnimationFrame(loop);
+function loop(){update();draw();requestAnimationFrame(loop);}
+resetRoom();renderShop();loop();
 </script>
 </body>
 </html>
